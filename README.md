@@ -83,6 +83,8 @@ poetry run python src/conj_refute_env/pickle_my_model.py \
 # Artifacts
 ## Contents
 
+We benchmark the performance of modern LLMs on our task of noticing the concept of homology from polyhedral data. The results are in the llm_baselines directory.
+
 The code for generating the datasets can be found at: [surface_triangulations](https://github.com/daattavya98/surface_triangulations)
 
 All artifacts can be found at: [artifacts](https://zenodo.org/records/19219927).
