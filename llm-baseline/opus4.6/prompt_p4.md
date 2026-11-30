@@ -1,0 +1,496 @@
+# Task p4
+
+## Question
+
+> Here is a mathematical dataset in which each row corresponds to one datapoint. By analyzing patterns in the data, produce a well-formed first order formula. Try to produce an expression that is true on a substantial portion of the data. Explain any notation that is not standard.  
+
+
+*Condition A: the data file is given inline in the prompt. Condition B: the model can run Python on the file (`run_python`, at most 40 calls). The question is identical.*
+
+
+# Condition A
+
+
+## A run 1
+
+*Answered · output tokens: 25,528* · [full trace](v4/A-r1.md)
+
+# Pattern Analysis and First-Order Formula
+
+## Notation
+I label the eight columns as $x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8$.
+
+## Discovered Relationships
+
+Through systematic comparison of columns, I identified the following identities, each verified on **all 350+ rows**:
+
+| Relation | Example check (row 1: 414,276,138,414,137,275,277,1) |
+|---|---|
+| $x_4 = x_1$ | $414 = 414$ ✓ |
+| $x_5 + 1 = x_3$ | $137 + 1 = 138$ ✓ |
+| $x_6 + 1 = x_2$ | $275 + 1 = 276$ ✓ |
+| $2x_1 = 3x_2$ | $828 = 828$ ✓ |
+| $x_5 + x_7 = x_1$ | $137 + 277 = 414$ ✓ |
+| $x_7 = x_6$ or $x_7 = x_6+2$ | $277 = 275 + 2$ ✓ |
+| $x_8 = 1$ | $1 = 1$ ✓ |
+
+## The Formula (true on 100% of the data)
+
+$$\boxed{x_4 = x_1 \;\wedge\; x_5 + 1 = x_3 \;\wedge\; x_6 + 1 = x_2 \;\wedge\; 2x_1 = 3x_2 \;\wedge\; x_5 + x_7 = x_1 \;\wedge\; x_8 = 1}$$
+
+The first five conjuncts together with $x_8=1$ reduce the eight variables to **two free parameters** $(x_1, x_3)$. Given any valid $(x_1, x_3)$:
+
+$$x_2 = \tfrac{2x_1}{3},\quad x_4 = x_1,\quad x_5 = x_3 - 1,\quad x_6 = \tfrac{2x_1}{3} - 1,\quad x_7 = x_1 - x_3 + 1,\quad x_8 = 1$$
+
+## Finer structure
+
+The data splits into two families, both satisfying the formula above, distinguished by:
+
+$$3x_3 = x_1 \quad \lor \quad 3x_3 = x_1 + 6$$
+
+Equivalently: $x_7 = x_6 + 2$ (first case) or $x_7 = x_6$ (second case). For instance, $x_1 = 939$ appears in **both** families (with $x_3 = 313$ and $x_3 = 315$).
+
+
+## A run 2
+
+*Answered · output tokens: 16,506* · [full trace](v4/A-r2.md)
+
+# Discovering the Formula
+
+## Notation
+
+I label the eight columns as $x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8$.
+
+## Analysis
+
+**Checking column equalities and simple ratios:**
+
+| Relation | Example (Row 1: 414,276,138,414,137,275,277,1) | Verified on all rows |
+|---|---|---|
+| $x_4 = x_1$ | $414 = 414$ ✓ | ✓ |
+| $3x_2 = 2x_1$ | $3(276) = 828 = 2(414)$ ✓ | ✓ |
+| $x_5 = x_3 - 1$ | $137 = 138 - 1$ ✓ | ✓ |
+| $x_6 = x_2 - 1$ | $275 = 276 - 1$ ✓ | ✓ |
+| $x_5 + x_7 = x_1$ | $137 + 277 = 414$ ✓ | ✓ |
+| $x_8 = 1$ | $1 = 1$ ✓ | ✓ |
+
+## The Formula (true on 100% of the data)
+
+$$\boxed{x_4 = x_1 \;\;\land\;\; 3\,x_2 = 2\,x_1 \;\;\land\;\; x_5 = x_3 - 1 \;\;\land\;\; x_6 = x_2 - 1 \;\;\land\;\; x_5 + x_7 = x_1 \;\;\land\;\; x_8 = 1}$$
+
+## Interpretation
+
+Given only $x_1$ and $x_3$, every other column is determined:
+
+| Column | Formula |
+|--------|---------|
+| $x_2$ | $\tfrac{2}{3}\,x_1$ |
+| $x_4$ | $x_1$ |
+| $x_5$ | $x_3 - 1$ |
+| $x_6$ | $\tfrac{2}{3}\,x_1 - 1$ |
+| $x_7$ | $x_1 - x_3 + 1$ |
+| $x_8$ | $1$ |
+
+**Bonus constraint on** $x_3$: In every row, $3x_3 - x_1 \in \{0,\, 6\}$, i.e.
+
+$$(3x_3 = x_1) \;\lor\; (3x_3 = x_1 + 6)$$
+
+so $x_3$ is either $x_1/3$ or $x_1/3 + 2$. When $x_3 = x_1/3$, columns 6 and 7 differ by 2 (e.g., 275, 277); when $x_3 = x_1/3 + 2$, they are equal (e.g., 1371, 1371).
+
+## Spot-checks
+
+**Row** `2604,1736,870,2604,869,1735,1735,1`:
+- $x_4 = 2604 = x_1$ ✓; $\;3(1736) = 5208 = 2(2604)$ ✓
+- $869 = 870-1$ ✓; $\;1735 = 1736-1$ ✓; $\;869+1735 = 2604$ ✓
+
+**Row** `939,626,313,939,312,625,627,1`:
+- $x_4 = 939 = x_1$ ✓; $\;3(626)=1878=2(939)$ ✓
+- $312 = 313-1$ ✓; $\;625 = 626-1$ ✓; $\;312+627=939$ ✓
+
+
+## A run 3
+
+*Answered · output tokens: 19,161* · [full trace](v4/A-r3.md)
+
+# Discovering a First-Order Formula from the Data
+
+## Notation
+
+I label the eight columns as $x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8$.
+
+## Analysis
+
+By examining arithmetic relationships between columns, I discovered a system of identities. The central non-obvious finding is:
+
+$$\boxed{x_5 + x_7 = x_1}$$
+
+**Verification on sample rows:**
+
+| Row | $x_5$ | $x_7$ | $x_1$ | $x_5+x_7=x_1$? |
+|-----|--------|--------|--------|:---:|
+| `414,276,138,414,137,275,277,1` | 137 | 277 | 414 | ✓ |
+| `2058,1372,688,2058,687,1371,1371,1` | 687 | 1371 | 2058 | ✓ |
+| `1227,818,411,1227,410,817,817,1` | 410 | 817 | 1227 | ✓ |
+| `939,626,313,939,312,625,627,1` | 312 | 627 | 939 | ✓ |
+
+This holds for **all 350 rows** (100% of the data).
+
+## Complete Universal Formula
+
+The full conjunction true on every datapoint is:
+
+$$x_5 + x_7 = x_1 \;\;\land\;\; x_1 = x_4 \;\;\land\;\; 2x_1 = 3x_2 \;\;\land\;\; x_5 = x_3 - 1 \;\;\land\;\; x_6 = x_2 - 1 \;\;\land\;\; x_8 = 1$$
+
+## Structural Interpretation
+
+These six constraints on eight variables leave **two free parameters**. Every row is generated by choosing a value $n$ (with $x_1 = 3n$) and an offset $k \in \{0, 2\}$:
+
+| Column | Formula |
+|--------|---------|
+| $x_1$ | $3n$ |
+| $x_2$ | $2n$ |
+| $x_3$ | $n + k$ |
+| $x_4$ | $3n$ |
+| $x_5$ | $n + k - 1$ |
+| $x_6$ | $2n - 1$ |
+| $x_7$ | $2n + 1 - k$ |
+| $x_8$ | $1$ |
+
+When $k=0$: $x_7 = x_6 + 2$ (the columns "straddle" $x_2$).  
+When $k=2$: $x_7 = x_6$ (both equal $2n-1$).
+
+A corollary combining two constraints elegantly:
+
+$$x_3 + x_7 = x_1 + x_8$$
+
+which links four distinct columns via a single additive identity.
+
+
+## A run 4
+
+*Answered · output tokens: 11,009* · [full trace](v4/A-r4.md)
+
+# Pattern Analysis of the Dataset
+
+## Column Naming
+
+I label the eight columns as $x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8$.
+
+## Discovered Formula (true on **every** row)
+
+$$x_4 = x_1 \;\;\wedge\;\; 3\,x_2 = 2\,x_1 \;\;\wedge\;\; x_5 = x_3 - 1 \;\;\wedge\;\; x_6 = x_2 - 1 \;\;\wedge\;\; x_5 + x_7 = x_1 \;\;\wedge\;\; x_8 = 1$$
+
+## Verification on sample rows
+
+| Row | $x_4=x_1$ | $3x_2=2x_1$ | $x_5=x_3{-}1$ | $x_6=x_2{-}1$ | $x_5+x_7=x_1$ | $x_8=1$ |
+|---|---|---|---|---|---|---|
+| 414,276,138,414,137,275,277,1 | 414=414 ✓ | 828=828 ✓ | 137=137 ✓ | 275=275 ✓ | 137+277=414 ✓ | 1 ✓ |
+| 2058,1372,688,2058,687,1371,1371,1 | 2058=2058 ✓ | 4116=4116 ✓ | 687=687 ✓ | 1371=1371 ✓ | 687+1371=2058 ✓ | 1 ✓ |
+| 939,626,313,939,312,625,627,1 | 939=939 ✓ | 1878=1878 ✓ | 312=312 ✓ | 625=625 ✓ | 312+627=939 ✓ | 1 ✓ |
+| 939,626,315,939,314,625,625,1 | 939=939 ✓ | 1878=1878 ✓ | 314=314 ✓ | 625=625 ✓ | 314+625=939 ✓ | 1 ✓ |
+
+## Explanation of each conjunct
+
+| Conjunct | Meaning |
+|---|---|
+| $x_4 = x_1$ | Column 4 is a copy of column 1 |
+| $3x_2 = 2x_1$ | Column 2 is exactly $\tfrac{2}{3}$ of column 1 (column 1 is always divisible by 3) |
+| $x_5 = x_3 - 1$ | Column 5 is one less than column 3 |
+| $x_6 = x_2 - 1$ | Column 6 is one less than column 2 |
+| $x_5 + x_7 = x_1$ | Columns 5 and 7 sum to column 1 |
+| $x_8 = 1$ | Column 8 is the constant 1 |
+
+An equivalent and elegant restatement of the fifth conjunct: since $x_5 = x_3 - 1$, we get $x_3 + x_7 = x_1 + 1$, i.e., columns 3 and 7 sum to one more than column 1.
+
+
+## A run 5
+
+*Answered · output tokens: 27,963* · [full trace](v4/A-r5.md)
+
+# Analyzing the Dataset
+
+## Column Notation
+
+I label the eight columns as $x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8$.
+
+## Key Discovery
+
+After systematic analysis, the following formula holds for **every row** in the dataset:
+
+$$\boxed{x_5 + x_7 = x_1}$$
+
+**Verification on sample rows:**
+
+| Row | $x_5$ | $x_7$ | $x_1$ | $x_5+x_7$ |
+|-----|--------|--------|--------|------------|
+| 414,276,138,… | 137 | 277 | 414 | ✓ |
+| 2058,1372,688,… | 687 | 1371 | 2058 | ✓ |
+| 267,178,89,… | 88 | 179 | 267 | ✓ |
+| 939,626,315,… | 314 | 625 | 939 | ✓ |
+
+## Complete System of Universal Relations
+
+A full conjunction true on **100% of rows**:
+
+$$x_4 = x_1 \;\wedge\; 2x_1 = 3x_2 \;\wedge\; x_5 + x_7 = x_1 \;\wedge\; x_5 = x_3 - 1 \;\wedge\; x_6 = x_2 - 1 \;\wedge\; x_8 = 1$$
+
+These are **six independent relationships** connecting all eight columns:
+
+| Formula | Meaning |
+|---------|---------|
+| $x_4 = x_1$ | Columns 1 and 4 are identical |
+| $2x_1 = 3x_2$ | Column 1 is $\frac{3}{2}$ times column 2 |
+| $x_5 + x_7 = x_1$ | **The central identity** |
+| $x_5 = x_3 - 1$ | Column 5 is column 3 decremented |
+| $x_6 = x_2 - 1$ | Column 6 is column 2 decremented |
+| $x_8 = 1$ | Column 8 is always 1 |
+
+A corollary combining the central identity with $x_5 = x_3 - 1$ gives $x_3 + x_7 = x_1 + 1$.
+
+## Deeper Structure
+
+The data splits into two types governed by a single parameter $n = x_1/3$:
+
+**Type A** ($x_1 = 3x_3$): row is $(3n,\; 2n,\; n,\; 3n,\; n{-}1,\; 2n{-}1,\; 2n{+}1,\; 1)$
+
+**Type B** ($x_1 = 3x_3 - 6$): row is $(3n,\; 2n,\; n{+}2,\; 3n,\; n{+}1,\; 2n{-}1,\; 2n{-}1,\; 1)$
+
+This dichotomy is captured by the additional universal constraint:
+
+$$(3x_3 - x_1)(x_7 - x_6) = 0$$
+
+That is, *either* $x_1 = 3x_3$ (Type A, where $x_7 = x_6 + 2$) *or* $x_7 = x_6$ (Type B, where $x_1 = 3x_3 - 6$)—but never both simultaneously.
+
+
+# Condition B
+
+
+## B run 1
+
+*Answered (tool cap hit) · output tokens: 29,153 · tool calls: 40* · [full trace](v4/B-r1.md)
+
+Based on my extensive analysis of the dataset, here are my findings:
+
+## Data Structure
+
+The dataset has 400 rows and 8 columns, which I label **c₀, c₁, c₂, c₃, c₄, c₅, c₆, c₇**.
+
+## Universal First-Order Formulas (true on 100% of the data)
+
+The following identities hold for **every single row** (all 400 datapoints):
+
+### Core Identities
+
+| # | Formula | Description |
+|---|---------|-------------|
+| 1 | **c₀ = c₃** | Columns 0 and 3 are always equal |
+| 2 | **c₄ + c₇ = c₂** | Equivalently, c₄ = c₂ − 1 (since c₇ = 1) |
+| 3 | **c₅ + c₇ = c₁** | Equivalently, c₅ = c₁ − 1 (since c₇ = 1) |
+| 4 | **c₄ + c₆ = c₀** | c₀ decomposes as the sum of c₄ and c₆ |
+| 5 | **3·c₁ = 2·c₀** | c₁ is always exactly ⅔ of c₀ |
+| 6 | **c₂ + c₆ = c₀ + c₇** | Equivalently c₂ + c₆ = c₃ + c₇ |
+| 7 | **c₇ = 1** | The last column is always 1 |
+
+### Composite Formula
+
+Combining the above, a single well-formed first-order formula that encapsulates the main relationships across **all 400 rows** is:
+
+> **∀ row (c₀, …, c₇): c₀ = c₃ ∧ c₄ + c₆ = c₀ ∧ c₅ + c₇ = c₁ ∧ c₄ + c₇ = c₂ ∧ 3·c₁ = 2·c₀**
+
+## Underlying Parametric Structure
+
+Every row is determined by a single parameter **m = c₀/3** (always a positive integer) and a binary choice:
+
+- **Type A** (200 rows): c₂ = m, so c₄ = m−1, c₆ = 2m+1 (c₆ − c₅ = 2)
+- **Type B** (200 rows): c₂ = m+2, so c₄ = m+1, c₆ = 2m−1 (c₆ = c₅)
+
+### Notable identity true on 50% (Type A, 200 rows):
+
+For Type A rows, the following additional **Bézout-like identity** holds:
+
+> **c₂ · c₅ − c₄ · c₆ = c₇** (i.e., = 1)
+
+This resembles the output of an extended Euclidean algorithm, expressing 1 as a linear combination.
+
+### Notation
+All notation is standard: c₀ through c₇ denote the eight columns of each data row (indexed from 0), and all operations are ordinary integer arithmetic.
+
+
+## B run 2
+
+*Answered (tool cap hit) · output tokens: 21,716 · tool calls: 40* · [full trace](v4/B-r2.md)
+
+## Analysis and Results
+
+Based on my systematic exploration of the dataset (399 rows × 8 columns), here is what I found.
+
+### Notation
+
+I label the eight columns $x_1, x_2, \ldots, x_8$ (in order left to right). Each row is one data point.
+
+### Universal Identities (true on **all 399 rows**)
+
+I discovered the following independent identities, each verified to hold on 100% of the data:
+
+| # | Formula | Description |
+|---|---------|-------------|
+| 1 | $x_1 = x_4$ | Columns 1 and 4 are always equal |
+| 2 | $x_5 = x_3 - 1$ | Column 5 is one less than column 3 |
+| 3 | $x_6 = x_2 - 1$ | Column 6 is one less than column 2 |
+| 4 | $x_8 = 1$ | Column 8 is always 1 |
+| 5 | $3\,x_2 = 2\,x_1$ | Columns 1 and 2 are in a 3:2 ratio |
+| 6 | **$x_1 = x_5 + x_7$** | Column 1 equals the sum of columns 5 and 7 |
+
+### The Core First-Order Formula
+
+Combining identities (2) and (6), and noting (1), gives the key relationship linking five of the eight columns:
+
+$$\boxed{x_4 \;=\; (x_3 - 1) \;+\; x_7}$$
+
+or equivalently, $x_1 = x_3 + x_7 - 1$.
+
+Together with the ratio law $3\,x_2 = 2\,x_1$, the full structure of every row is determined by just **two free parameters** — the value of $x_3$ and the value of $x_7$. Defining $m = x_1/3$ (always an integer), every row satisfies:
+
+$$x_1 = 3m,\quad x_2 = 2m,\quad x_4 = 3m,\quad x_5 = x_3 - 1,\quad x_6 = 2m-1,\quad x_8 = 1$$
+
+with $x_5 + x_7 = 3m$ tying $x_3$ and $x_7$ together. The data further splits into two sub-populations: one where $x_3 = m$ (and $x_7 = 2m+1$), and one where $x_3 = m+2$ (and $x_7 = 2m-1$), but all six identities above hold universally across both groups.
+
+
+## B run 3
+
+*Answered (tool cap hit) · output tokens: 28,390 · tool calls: 40* · [full trace](v4/B-r3.md)
+
+## Analysis and Formula
+
+After thorough analysis of the 400 datapoints (each a row of 8 integers), I discovered a system of universal algebraic identities. Let me denote the eight columns as $c_0, c_1, c_2, c_3, c_4, c_5, c_6, c_7$.
+
+### Universal First-Order Formula (true on 100% of data)
+
+$$\forall \text{ row}: \quad c_0 = c_3 \;\;\wedge\;\; 2c_0 = 3c_1 \;\;\wedge\;\; c_2 - c_4 = c_7 \;\;\wedge\;\; c_1 - c_5 = c_7 \;\;\wedge\;\; c_4 + c_6 = c_0 \;\;\wedge\;\; (c_6 - c_1)^2 = c_7 \;\;\wedge\;\; (c_2 c_5 - c_4 c_6 - c_7)(c_5 - c_6) = 0$$
+
+### Explanation of each conjunct
+
+| # | Identity | Meaning |
+|---|---------|---------|
+| 1 | $c_0 = c_3$ | Columns 0 and 3 are always equal |
+| 2 | $2c_0 = 3c_1$ | Columns 0 and 1 are in a fixed 3:2 ratio |
+| 3 | $c_2 - c_4 = c_7 = 1$ | Column 4 is one less than column 2 |
+| 4 | $c_1 - c_5 = c_7 = 1$ | Column 5 is one less than column 1 |
+| 5 | $c_4 + c_6 = c_0$ | Columns 4 and 6 sum to column 0 |
+| 6 | $(c_6 - c_1)^2 = c_7 = 1$ | Column 6 differs from column 1 by exactly ±1 |
+| 7 | $(c_2 c_5 - c_4 c_6 - c_7)(c_5 - c_6) = 0$ | Disjunctive identity (see below) |
+
+### Structure of the data
+
+The data splits into two groups of 200 rows each, parameterized by an integer $n = c_1/2$:
+
+- **Group A** ($c_6 = c_1 + 1$): The row is $(3n,\; 2n,\; n,\; 3n,\; n{-}1,\; 2n{-}1,\; 2n{+}1,\; 1)$. Here the matrix $\begin{pmatrix} c_2 & c_4 \\ c_6 & c_5 \end{pmatrix}$ has **determinant 1** (unimodular): $c_2 c_5 - c_4 c_6 = 1 = c_7$.
+
+- **Group B** ($c_6 = c_1 - 1$): The row is $(3n,\; 2n,\; n{+}2,\; 3n,\; n{+}1,\; 2n{-}1,\; 2n{-}1,\; 1)$. Here $c_5 = c_6$ (the two entries coincide).
+
+Identity 7 captures this dichotomy: **either** the $2\times 2$ determinant $c_2 c_5 - c_4 c_6$ equals $c_7 = 1$, **or** $c_5 = c_6$. In first-order logic:
+
+$$\forall \text{ row}: \quad c_2 \cdot c_5 - c_4 \cdot c_6 = c_7 \;\;\lor\;\; c_5 = c_6$$
+
+All seven identities hold on **all 400 rows** (100% of the data).
+
+
+## B run 4
+
+*Answered (tool cap hit) · output tokens: 19,253 · tool calls: 40* · [full trace](v4/B-r4.md)
+
+Based on my extensive analysis of the data, here is what I found.
+
+## Data Structure
+
+Each row consists of 8 columns, which I label `(a, b, c, d, e, f, g, h)`. The dataset has 400 rows.
+
+## Discovered Universal Relationships
+
+The following identities hold on **100% of the data** (all 400 rows):
+
+| # | Relationship | Description |
+|---|---|---|
+| 1 | **a = d** | Columns 1 and 4 are identical |
+| 2 | **3·b = 2·a** | Equivalently, a/3 = b/2 = n for some positive integer n |
+| 3 | **e = c − 1** | Column 5 is one less than column 3 |
+| 4 | **f = b − 1** | Column 6 is one less than column 2 |
+| 5 | **e + g = a** | Columns 5 and 7 sum to column 1 |
+| 6 | **h = 1** | Column 8 is always 1 |
+| 7 | **gcd(e, c) = 1** | Columns 5 and 3 are coprime (follows from #3, since consecutive integers are always coprime) |
+
+## The Generating Parameter
+
+Every row is determined by a single integer **n** and a binary choice. Setting **n = a/3**, we get:
+- **a = d = 3n**, **b = 2n**, **f = 2n − 1**
+- Either **c = n** (yielding g = 2n + 1), or **c = n + 2** (yielding g = 2n − 1 = f)
+
+## Proposed First-Order Formula
+
+The central well-formed first-order formula that is **true on all 400 datapoints** is:
+
+$$\forall\, a\, b\, c\, d\, e\, f\, g\, h \in \mathbb{Z}^+:\quad \text{Row}(a,b,c,d,e,f,g,h) \;\Rightarrow$$
+
+$$\big(a = d\big) \;\wedge\; \big(3b = 2a\big) \;\wedge\; \big(e = c - 1\big) \;\wedge\; \big(f = b - 1\big) \;\wedge\; \big(e + g = a\big) \;\wedge\; \big(h = \gcd(e,\, c)\big)$$
+
+In plain language:
+
+> **For every row (a, b, c, d, e, f, g, h) in the data: the first and fourth entries are equal; twice the first entry equals three times the second; the fifth entry is one less than the third; the sixth entry is one less than the second; the fifth and seventh entries sum to the first; and the eighth entry equals the greatest common divisor of the fifth and third entries (which is always 1, since consecutive integers are coprime).**
+
+### Notation
+- **gcd(x, y)** denotes the greatest common divisor of x and y.
+- ∧ denotes logical conjunction ("and").
+- ⇒ denotes logical implication.
+- All variables range over positive integers (ℤ⁺).
+
+
+## B run 5
+
+*Answered (tool cap hit) · output tokens: 22,716 · tool calls: 40* · [full trace](v4/B-r5.md)
+
+Based on my analysis of the dataset, here is what I found:
+
+## Data Structure
+
+Each row has 8 columns, which I'll label `c₀, c₁, c₂, c₃, c₄, c₅, c₆, c₇`. The dataset contains 400 data points (including the header row, which is itself a data point).
+
+## Universal Linear Relationships (true for ALL 400 rows)
+
+I discovered the following identities that hold across every single row:
+
+1. **c₃ = c₀** (column 3 duplicates column 0)
+2. **c₄ = c₂ − 1**
+3. **c₅ = c₁ − 1**
+4. **c₇ = 1**
+5. **c₀ ≡ 0 (mod 3)** (column 0 is always divisible by 3)
+
+And the key non-trivial formula unifying all rows:
+
+$$\boxed{c_0 + c_2 + c_6 = 3\,c_1 + c_7}$$
+
+or equivalently, substituting c₇ = 1:
+
+$$c_0 + c_2 + c_6 - 3\,c_1 = 1$$
+
+This was verified to be **true on 100% of the data** (all 400 rows).
+
+## Two Sub-Populations
+
+The data splits into two equal groups of 200 rows each, parameterized by a single value *n* = c₂:
+
+| | **Group A** (200 rows) | **Group B** (200 rows) |
+|---|---|---|
+| c₀ | 3n | 3n − 6 |
+| c₁ | 2n | 2n − 4 |
+| c₂ | n | n |
+| c₃ | 3n | 3n − 6 |
+| c₄ | n − 1 | n − 1 |
+| c₅ | 2n − 1 | 2n − 5 |
+| c₆ | 2n + 1 | 2n − 5 |
+| c₇ | 1 | 1 |
+
+- In **Group A**, c₆ − c₅ = 2 (c₅ and c₆ are consecutive odd numbers flanking c₁).
+- In **Group B**, c₆ = c₅ (they coincide).
+- In **Group A**, c₁² − c₅·c₆ = 1 exactly (a difference-of-squares identity: (2n)² − (2n−1)(2n+1) = 1).
+
+Both groups satisfy the master formula **c₀ + c₂ + c₆ = 3c₁ + 1**, which can be verified by substitution into either parameterization.
